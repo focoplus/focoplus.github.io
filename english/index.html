@@ -484,6 +484,7 @@ function ring(p){const r=24,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0
 function progressBlock(){
  const all=UNITS.flatMap(cardsOf).filter(c=>box(c.key)>=2),w=all.filter(c=>c.kind==='item').length,s=all.filter(c=>c.kind!=='item');
  const ex=s.length?pick(s):null,exT=ex?(ex.kind==='sent'?ex.en:ex.q.replace('___',ex.a)):'';
+ if(!w&&!s.length)return ''; // en cero no dice nada: aparece cuando hay algo aprendido
  return `<div class="known"><div class="kn"><b class="num">${w}</b><span>${w===1?'palabra que ya reconoces':'palabras que ya reconoces'}</span></div><div class="kn"><b class="num">${s.length}</b><span>${s.length===1?'frase que ya armas':'frases que ya armas'}</span></div>
  ${ex?`<p class="ex"><span class="label">Ya puedes escribir</span>«${esc(exT)}»</p>`:`<p class="ex muted">Cuando aciertes algo 2 veces, aparecerá aquí como aprendido.</p>`}</div>`}
 function daysAway(){if(!S.last)return 0;return Math.round((new Date(TODAY+'T12:00')-new Date(S.last+'T12:00'))/864e5)}
@@ -503,7 +504,6 @@ function home(){closeFb();actStop();
   <div class="goal">${ring(tm/GOAL)}<div><b>Meta de hoy: ${GOAL} min</b><p>${goalMsg}</p></div></div>
   ${progressBlock()}
   <div class="row">${due.length?`<button class="btn" id="rev">${I.bolt}<span>Repaso de hoy (${due.length})</span></button><button class="btn ghost" id="quick">Aprender más</button>`:`<button class="btn full" id="quick">${I.bolt} Jugar 1 ronda (~2 min)</button>`}</div>
-  <label class="pill" style="justify-self:start;cursor:pointer"><input type="checkbox" id="turbo" ${S.turbo?'checked':''}> Modo turbo: bonus por responder en menos de 5 s</label>
  </section>
  ${WORLDS.filter(w=>!w.adult||isAdult()).map(w=>{const wi=WORLDS.indexOf(w),pw=WORLDS[wi-1];return `
  <section class="world">
@@ -516,6 +516,7 @@ function home(){closeFb();actStop();
    <span class="go">${id===curId?foquito('bien',44):ok?(S.learned[u.id]?'Jugar':'Aprender'):''}</span>
   </button>`}).join('')}</div>
  </section>`}).join('')}
+ <label class="pill" style="justify-self:start;cursor:pointer;font-weight:600;color:var(--muted)"><input type="checkbox" id="turbo" ${S.turbo?'checked':''}> Opcional · modo turbo: bonus por responder en menos de 5 s</label>
  <details class="why"><summary>Por qué está diseñado así</summary>
   <p class="note">Cada mecánica sale de un hallazgo publicado. La mayoría de estos estudios se hicieron con niños y adolescentes; en adultos la evidencia es más escasa, así que tómalo como diseño bien fundamentado, no como tratamiento.</p>
   <ol>

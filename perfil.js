@@ -256,12 +256,31 @@ function recordatorio(modulo, perfil, store, g, s) {
     '.fp-cs .sec{border:1px solid ' + C.line + ';background:transparent;color:' + C.ink + ';border-radius:16px;padding:13px;font:700 15px system-ui;cursor:pointer}' +
     '.fp-cs .x{background:none;border:0;color:' + C.mu + ';font:600 14px system-ui;text-decoration:underline;cursor:pointer}';
   function listo(fn) { if (document.body) fn(); else document.addEventListener('DOMContentLoaded', fn); }
+  // Altura de las barras fijas abajo del módulo (navegación, botón ▶), para no quedar debajo de ellas
+  function altoBarra() {
+    var h = 0, vh = window.innerHeight;
+    document.querySelectorAll('body *').forEach(function (el) {
+      if (el.closest('.fp-cal,.fp-cs,.fp-calk')) return;
+      var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect(); if (r.width < window.innerWidth * .5 || r.height < 30 || r.height > vh * .4) return;
+      if (r.bottom >= vh - 2 && r.top > vh * .5) h = Math.max(h, vh - r.top);
+    });
+    return h;
+  }
+  function ajustar() {
+    var h = altoBarra();
+    var k = document.querySelector('.fp-calk'); if (k) k.style.marginBottom = (h ? h + 16 : 8) + 'px';
+    var c = document.querySelector('.fp-cal'); if (c) c.style.bottom = 'calc(' + (h ? h + 10 : 14) + 'px + ' + (h ? '0px' : 'env(safe-area-inset-bottom)') + ')';
+  }
   listo(function () {
     document.head.appendChild(css);
     // Enlace permanente y discreto al final de la página
     var k = document.createElement('button'); k.className = 'fp-calk'; k.type = 'button';
     k.textContent = 'Recordatorio en mi calendario'; k.onclick = hoja;
     document.body.appendChild(k);
+    setTimeout(ajustar, 600); setTimeout(ajustar, 2000);
+    window.addEventListener('resize', ajustar);
+    new MutationObserver(function () { clearTimeout(ajustar.t); ajustar.t = setTimeout(ajustar, 150); }).observe(document.body, { childList: true, subtree: true });
     // Ofrecimiento único
     if (st.days.length >= 3 && !st.r) setTimeout(function () {
       var d = document.createElement('div'); d.className = 'fp-cal'; d.setAttribute('role', 'status');
@@ -269,7 +288,7 @@ function recordatorio(modulo, perfil, store, g, s) {
         '<span>¿Quieres que tu calendario te lo recuerde?</span><button class="si" type="button">Sí</button><button class="no" type="button">No, gracias</button>';
       d.querySelector('.si').onclick = function () { st.r = 'si'; guardar(); d.remove(); hoja(); };
       d.querySelector('.no').onclick = function () { st.r = 'no'; guardar(); d.remove(); };
-      document.body.appendChild(d);
+      document.body.appendChild(d); ajustar();
     }, 2500);
   });
   function hoja() {

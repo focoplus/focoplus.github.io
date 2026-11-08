@@ -108,6 +108,7 @@ button.chip-stat { border: 0; font-family: inherit; font-size: 13px; cursor: poi
 
 /* Portadas generadas */
 .cover { position: relative; aspect-ratio: 2 / 3; border-radius: 4px 10px 10px 4px; overflow: hidden; color: #fff; background: var(--c, #2F3F86); display: grid; align-content: space-between; padding: 10% 10% 9% 16%; box-shadow: inset 6px 0 0 rgba(0,0,0,.18), inset 7px 0 0 rgba(255,255,255,.08), 0 6px 14px rgba(15,18,32,.18); max-width: 100%; }
+.cover.photo { padding: 0; background-size: cover; background-position: center; }
 .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.16), transparent 45%, rgba(0,0,0,.18)); pointer-events: none; }
 .cover .ct { font-family: var(--f-display); font-weight: 600; line-height: 1.08; font-size: var(--fs, 15px); overflow-wrap: anywhere; position: relative; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .cover .ca { font-size: calc(var(--fs, 15px) * .62); opacity: .8; position: relative; letter-spacing: .04em; text-transform: uppercase; }
@@ -351,7 +352,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const COVERS = ['#2F3F86', '#7B3F63', '#2D6A5C', '#9A5A2B', '#4A4F72', '#8B3A42', '#35698E', '#5F5B2B', '#6A4A8C', '#2E5A3E'];
-const coverColor = b => { if (!b) return '#4A4F72'; let h = 0; for (const ch of (b.title || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COVERS[h % COVERS.length]; };
+const coverColor = b => { if (!b) return '#4A4F72'; if (b.photoColor) return b.photoColor; let h = 0; for (const ch of (b.title || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COVERS[h % COVERS.length]; };
 const MOODS = [
   ['tranquilo', 'Tranquilo', '<path d="M8 14c1.2 1.3 2.5 2 4 2s2.8-.7 4-2M8.5 10h1M14.5 10h1"/>'],
   ['concentrado', 'Enfocado', '<path d="M9 15h6M8 9.5l2 1M16 9.5l-2 1"/>'],
@@ -386,7 +387,7 @@ let sessionOpen = !!timer.start;
 let col = null;
 const LKEY = 'foco-lectura-v1';
 function localAll() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
-function localPut(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); } catch (e) {} }
+function localPut(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); } catch (e) { const er = new Error('quota'); er.code = 'quota_exceeded'; throw er; } }
 function ingest(items) {
   const sessions = [], books = []; let settings = {};
   for (const [id, d] of items) {
@@ -501,6 +502,7 @@ function monthStats(ym) {
 /* ============ piezas ============ */
 const $app = document.getElementById('app'), $drawer = document.getElementById('drawer'), $session = document.getElementById('session');
 function cover(b, fs = 15) {
+  if (b && b.photo) return `<div class="cover photo" role="img" aria-label="Portada de ${esc(b.title)}" style="--c:${coverColor(b)};background-image:url(${b.photo})"></div>`;
   return `<div class="cover" style="--c:${coverColor(b)};--fs:${fs}px"><span class="ct">${esc(b ? b.title : 'Sin libro')}</span><span><span class="rule" style="display:block;margin-bottom:6px"></span><span class="ca">${esc(b && b.author ? b.author : '')}</span></span></div>`;
 }
 function ring(m, goal, size = 112) {
@@ -525,7 +527,7 @@ function columns(vals, labels, fmt) {
 function render() {
   renderNav();
   if (!S.ready) { $app.innerHTML = '<p class="loading">Abriendo tu registro de lectura…</p>'; return; }
-  let html = S.mode === 'local' ? `<p class="notice">Tus datos se guardan en este teléfono. Descarga un respaldo desde el menú de Foco+ de vez en cuando.</p>` : '';
+  let html = ''; // el respaldo ya lo recuerda el menú de Foco+
   html += S.view === 'hoy' ? viewHoy() : S.view === 'mes' ? viewMes() : S.view === 'estante' ? viewEstante() : viewLibros();
   $app.innerHTML = html;
   if (sessionOpen) renderSession();
@@ -918,6 +920,10 @@ function sheetBook(id) {
   const statusLbl = { leyendo: 'Leyendo', pendiente: 'Por leer', terminado: 'Terminado' };
   openSheet(`
     <div class="bookhead">${cover(b, 14)}<div style="display:grid;gap:8px;min-width:0"><span class="pill ${b.status}" style="justify-self:start">${statusLbl[b.status] || 'Por leer'}</span><h3>${esc(b.title)}</h3>${b.author ? `<p class="muted small">${esc(b.author)}</p>` : ''}</div></div>
+    <div style="display:grid;gap:8px"><div class="btns" style="display:flex;gap:8px">
+      <label class="btn primary" style="flex:1;text-align:center;padding:12px;font-size:15px;cursor:pointer">📷 Tomar foto<input type="file" accept="image/*" capture="environment" data-photo="${esc(id)}" hidden></label>
+      <label class="btn ghost" style="flex:1;text-align:center;padding:12px;font-size:15px;cursor:pointer">🖼️ De la galería<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label></div>
+      ${b.photo ? `<button class="link" style="justify-self:center;padding:2px 0" data-act="photo-del" data-id="${esc(id)}">Quitar foto de portada</button>` : `<p class="small muted" style="text-align:center;margin:0">Agrega la foto de tu portada (opcional).</p>`}</div>
     ${b.status === 'leyendo' && b.pages ? `<div style="display:grid;gap:6px"><div class="bar cinta" style="height:8px"><i style="width:${((st.pct || 0) * 100).toFixed(1)}%"></i></div><p class="small muted">Página ${st.page} de ${b.pages}${st.remainMin != null ? ` · a tu ritmo te quedan <b style="color:var(--ink)">~${fmtShort(st.remainMin)}</b>${st.avgSession ? ` (unas ${Math.max(1, Math.round(st.remainMin / st.avgSession))} sesiones)` : ''}` : ''}</p></div>` : ''}
     <div class="kpis">
       <div class="kpi"><b>${fmtShort(st.total)}</b><span>de lectura</span></div>
@@ -996,6 +1002,52 @@ async function addBook(title, author, pages, status) {
   await safe(() => putDoc(id, data), 'Libro agregado');
   return id;
 }
+/* Foto de portada: se recorta a 2:3 y se achica a 240×360 (≈20 KB) antes de guardarla,
+   porque todo Foco+ comparte ~5 MB en el teléfono. El color del lomo se toma de la misma foto. */
+function fotoPortada(file) {
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const W = 240, H = 360, r = W / H, iw = img.naturalWidth, ih = img.naturalHeight;
+        let sw = iw, sh = ih, sx = 0, sy = 0;
+        if (iw / ih > r) { sw = ih * r; sx = (iw - sw) / 2; } else { sh = iw / r; sy = (ih - sh) / 2; }
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d'); x.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+        let q = .72, data = c.toDataURL('image/jpeg', q);
+        while (data.length > 40000 && q > .4) { q -= .1; data = c.toDataURL('image/jpeg', q); }
+        const m = document.createElement('canvas'); m.width = 12; m.height = 18;
+        const mx = m.getContext('2d'); mx.drawImage(c, 0, 0, 12, 18);
+        const px = mx.getImageData(0, 0, 12, 18).data; let rr = 0, gg = 0, bb = 0, n = 0;
+        for (let i = 0; i < px.length; i += 4) { rr += px[i]; gg += px[i + 1]; bb += px[i + 2]; n++; }
+        URL.revokeObjectURL(url);
+        ok({ photo: data, photoColor: colorLomo(rr / n, gg / n, bb / n) });
+      } catch (e) { URL.revokeObjectURL(url); fail(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); };
+    img.src = url;
+  });
+}
+function colorLomo(r, g, b) {
+  // promedio de la foto, ajustado para que el título blanco del lomo se lea bien
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  let s = mx ? d / mx : 0, v = mx; v = Math.min(Math.max(v, .3), .62); s = Math.max(s, .35);
+  const C = v * s, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m0 = v - C;
+  const [a, bq, cq] = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+  const hx = t => Math.round((t + m0) * 255).toString(16).padStart(2, '0');
+  return '#' + hx(a) + hx(bq) + hx(cq);
+}
+document.addEventListener('change', async e => {
+  const inp = e.target.closest && e.target.closest('input[data-photo]'); if (!inp || !inp.files || !inp.files[0]) return;
+  const id = inp.dataset.photo, b = bookById(id); if (!b) return;
+  try {
+    const r = await fotoPortada(inp.files[0]);
+    if (await updateBook(b, r)) { toast('Portada guardada'); sheetBook(id); }
+  } catch (err) { toast('No se pudo leer esa foto. Prueba con otra.'); }
+  inp.value = '';
+});
 function updateBook(b, patch) { const { id, ...rest } = b; const data = { ...rest, ...patch }; for (const k in data) if (data[k] === undefined) delete data[k]; return safe(() => putDoc(id, data)); }
 const setView = v => { S.view = v; S.confirm = null; try { localStorage.setItem('foco-lectura-view', v); } catch (e) {} render(); window.scrollTo(0, 0); };
 
@@ -1058,6 +1110,7 @@ document.addEventListener('click', async e => {
     }
     case 'book-sug': await addBook(b.dataset.t, '', null, 'pendiente'); break;
     case 'book': S.confirm = null; sheetBook(id); break;
+    case 'photo-del': { const bk = bookById(id); if (bk) { await updateBook(bk, { photo: undefined, photoColor: undefined }); sheetBook(id); toast('Foto quitada'); } break; }
     case 'book-progress': {
       const bk = bookById(id), page = Math.round(Number(document.getElementById('bk-page').value)), pages = Math.round(Number(document.getElementById('bk-pages').value));
       if (pages > 0 && page > pages) { toast('La página no puede pasar del total'); return; }
