@@ -1005,28 +1005,32 @@ async function addBook(title, author, pages, status) {
 /* Foto de portada: se recorta a 2:3 y se achica a 240×360 (≈20 KB) antes de guardarla,
    porque todo Foco+ comparte ~5 MB en el teléfono. El color del lomo se toma de la misma foto. */
 function fotoPortada(file) {
-  return new Promise((ok, fail) => {
+  // 1º: el teléfono decodifica la foto ya reducida (~480 px de ancho) → ~40 veces menos memoria que abrirla completa.
+  // Si el navegador no lo permite, se usa el camino anterior (imagen completa).
+  const recortar = (src, iw, ih) => {
+    const W = 240, H = 360, r = W / H;
+    let sw = iw, sh = ih, sx = 0, sy = 0;
+    if (iw / ih > r) { sw = ih * r; sx = (iw - sw) / 2; } else { sh = iw / r; sy = (ih - sh) / 2; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+    let q = .72, data = c.toDataURL('image/jpeg', q);
+    while (data.length > 40000 && q > .4) { q -= .1; data = c.toDataURL('image/jpeg', q); }
+    const m = document.createElement('canvas'); m.width = 12; m.height = 18;
+    const mx = m.getContext('2d'); mx.drawImage(c, 0, 0, 12, 18);
+    const px = mx.getImageData(0, 0, 12, 18).data; let rr = 0, gg = 0, bb = 0, n = 0;
+    for (let i = 0; i < px.length; i += 4) { rr += px[i]; gg += px[i + 1]; bb += px[i + 2]; n++; }
+    return { photo: data, photoColor: colorLomo(rr / n, gg / n, bb / n) };
+  };
+  const completa = () => new Promise((ok, fail) => {
     const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      try {
-        const W = 240, H = 360, r = W / H, iw = img.naturalWidth, ih = img.naturalHeight;
-        let sw = iw, sh = ih, sx = 0, sy = 0;
-        if (iw / ih > r) { sw = ih * r; sx = (iw - sw) / 2; } else { sh = iw / r; sy = (ih - sh) / 2; }
-        const c = document.createElement('canvas'); c.width = W; c.height = H;
-        const x = c.getContext('2d'); x.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
-        let q = .72, data = c.toDataURL('image/jpeg', q);
-        while (data.length > 40000 && q > .4) { q -= .1; data = c.toDataURL('image/jpeg', q); }
-        const m = document.createElement('canvas'); m.width = 12; m.height = 18;
-        const mx = m.getContext('2d'); mx.drawImage(c, 0, 0, 12, 18);
-        const px = mx.getImageData(0, 0, 12, 18).data; let rr = 0, gg = 0, bb = 0, n = 0;
-        for (let i = 0; i < px.length; i += 4) { rr += px[i]; gg += px[i + 1]; bb += px[i + 2]; n++; }
-        URL.revokeObjectURL(url);
-        ok({ photo: data, photoColor: colorLomo(rr / n, gg / n, bb / n) });
-      } catch (e) { URL.revokeObjectURL(url); fail(e); }
-    };
+    img.onload = () => { try { const r = recortar(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); ok(r); } catch (e) { URL.revokeObjectURL(url); fail(e); } };
     img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); };
     img.src = url;
   });
+  if (!window.createImageBitmap) return completa();
+  return createImageBitmap(file, { resizeWidth: 480, resizeQuality: 'medium', imageOrientation: 'from-image' })
+    .then(bmp => { try { return recortar(bmp, bmp.width, bmp.height); } finally { if (bmp.close) bmp.close(); } })
+    .catch(() => completa());
 }
 function colorLomo(r, g, b) {
   // promedio de la foto, ajustado para que el título blanco del lomo se lea bien

@@ -791,6 +791,17 @@ function lastEj(ejId, skipId) {
   return null;
 }
 const lastDet = skipId => S.ses.find(s => s.id !== skipId && s.det && s.det.ej && s.det.ej.length);
+const partesDe = s => (s.det.parts && s.det.parts.length ? s.det.parts : [...new Set(s.det.ej.map(e => (ejById(e.id) || {}).p || e.p).filter(Boolean))]);
+// rutinas distintas (por partes del cuerpo), la vez más reciente de cada una, máximo 3
+function rutinas(skipId) {
+  const out = [], vistos = new Set();
+  for (const s of S.ses) {
+    if (s.id === skipId || !s.det || !s.det.ej || !s.det.ej.length) continue;
+    const k = partesDe(s).slice().sort().join('+'); if (vistos.has(k)) continue;
+    vistos.add(k); out.push(s); if (out.length === 3) break;
+  }
+  return out;
+}
 
 function lastCat() { return S.ses[0] ? S.ses[0].cat : null; }
 // lo de siempre: las combinaciones tipo + minutos más repetidas de los últimos 60 días
@@ -824,12 +835,11 @@ function stepMacro(sh) {
       `<button class="chip" data-act="sh-cat" data-v="${esc(c.id)}"><i class="sw" style="background:${c.str ? 'var(--cancha)' : 'var(--pista)'}"></i>${esc(c.name)}</button>`).join('') + `</div></div>` : '');
 }
 function stepPartes(sh) {
-  const ld = lastDet(sh.editId), ofrece = ld && !sh.det.length;
+  const rs = sh.det.length ? [] : rutinas(sh.editId), ofrece = rs.length > 0;
   let b = '';
-  if (ofrece) {
-    const ps = (ld.det.parts && ld.det.parts.length ? ld.det.parts : [...new Set(ld.det.ej.map(e => (ejById(e.id) || {}).p).filter(Boolean))]).map(p => (parteById(p) || {}).n).filter(Boolean);
-    b += `<button class="rep" data-act="rep-last">${IC.rep}<span>Repetir <b>${esc(ps.join(' + ') || 'la rutina')}</b> del ${esc(dayLabel(ld.date).toLowerCase())}<small>${ld.det.ej.length} ${ld.det.ej.length === 1 ? 'ejercicio' : 'ejercicios'} · ${nSeries(ld.det)} series · copia pesos y series</small></span></button>`;
-  }
+  if (ofrece) b += `<div class="f"><span>Repetir ${rs.length === 1 ? 'tu rutina' : 'una rutina'}</span><div class="parts">` + rs.map(ld => {
+    const ps = partesDe(ld).map(p => (parteById(p) || {}).n).filter(Boolean);
+    return `<button class="rep" data-act="rep-last" data-v="${esc(ld.id)}">${IC.rep}<span><b>${esc(ps.join(' + ') || 'Rutina')}</b><small>del ${esc(dayLabel(ld.date).toLowerCase())} · ${ld.det.ej.length} ${ld.det.ej.length === 1 ? 'ejercicio' : 'ejercicios'} · ${nSeries(ld.det)} series</small></span></button>`; }).join('') + `</div></div>`;
   b += `<div class="f"><span>${ofrece ? 'O elige partes del cuerpo' : '¿Qué trabajaste?'}</span><div class="parts">` + PARTES.map(p => {
     const n = ejAll().filter(e => e.p === p.id).length, on = sh.parts.includes(p.id);
     return `<button class="part" aria-pressed="${on}" data-act="part-tog" data-v="${p.id}"><span>${p.n} <small>${p.d ? p.d + ' · ' : ''}${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</small></span><span class="ck">${on ? IC.ok : ''}</span></button>`; }).join('') + `</div></div>`;
@@ -1001,9 +1011,9 @@ document.addEventListener('click', async e => {
   else if (a === 'sh-solo') { S.sheet.det = []; goStep('fin'); }
   else if (a === 'sh-fin') { goStep('fin'); }
   else if (a === 'sh-det') { const sh = S.sheet; if (!sh.parts.length) sh.parts = [...new Set(sh.det.map(e => (ejById(e.id) || {}).p).filter(Boolean))]; goStep(sh.parts.length ? 'ejs' : 'partes'); }
-  else if (a === 'rep-last') { const sh = S.sheet, ld = lastDet(sh.editId); if (!ld) return;
+  else if (a === 'rep-last') { const sh = S.sheet, ld = S.ses.find(x => x.id === v) || lastDet(sh.editId); if (!ld || !ld.det) return;
     sh.det = ld.det.ej.filter(e => ejById(e.id)).map(e => ({ id: e.id, sets: validSets(e.sets).map(x => ({ r: x.r || '', kg: x.kg || '' })) }));
-    sh.parts = ld.det.parts && ld.det.parts.length ? ld.det.parts.slice() : [...new Set(sh.det.map(e => ejById(e.id).p))];
+    sh.parts = partesDe(ld).slice();
     sh.min = ld.min || sh.min; goStep('ejs'); toast('Rutina copiada: cambia solo lo distinto'); }
   else if (a === 'ej-tog') { const sh = S.sheet; if (!sh.det.find(x => x.id === v)) { addEj(v); sh.open = v; } else sh.open = sh.open === v ? null : v; renderSheet();
     if (sh.open === v) setTimeout(() => { const i = document.querySelector(`input[data-ej="${CSS.escape(v)}"][data-f="r"]`); if (i && !i.value) i.focus(); }, 30); }
