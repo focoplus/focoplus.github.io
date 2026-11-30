@@ -1,9 +1,7 @@
 <!doctype html><html lang="es"><head><script src="../perfil.js" data-modulo="lectura"></script><meta name="theme-color" content="#16213A"><link rel="manifest" href="../manifest.json"><link rel="icon" type="image/png" href="../iconos/favicon.png"><link rel="apple-touch-icon" href="../iconos/apple-touch-icon.png"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Foco Lectura</title>
 <meta name="theme-color" content="#EEF1F6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../fuentes/barlow.css">
 <style>
 /* Layout: columna de celular (máx 520px), navegación inferior al alcance del pulgar, botón flotante "Leer" y un modo lectura a pantalla completa. Tinta azul + cinta de marcapáginas. */
 :root {
@@ -24,8 +22,8 @@
   --shadow: 0 1px 2px rgba(25,32,58,.06), 0 6px 20px rgba(25,32,58,.06);
   /* modo lectura: siempre nocturno, a propósito */
   --night: #0E1120; --night-2: #181C30; --night-ink: #ECEEF6; --night-muted: #9097B4; --night-line: #272C45; --lamp: #F2B85B;
-  --f-display: "Newsreader", "Iowan Old Style", Georgia, serif;
-  --f-ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-ui: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0F1220; --surface: #181C2E; --surface-2: #1F2438; --ink: #E8EAF3; --muted: #A0A7BF; --faint: #737A96; --line: #2A3049;
@@ -313,6 +311,57 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .loading { text-align: center; color: var(--muted); padding: 60px 0; }
 @media (prefers-reduced-motion: reduce) { .sheet, .dial.run .glow { animation: none; } .ring .fill, .dial .fl { transition: none; } }
 @media (min-width: 700px) { .wrap { padding-top: 28px; } }
+/* esquema de Ejercicio en Lectura */
+.lx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 0; }
+.lx-brand { display: flex; align-items: center; gap: 10px; }
+.lx-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--cinta); color: var(--cinta-ink); display: grid; place-items: center; }
+.lx-mark svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.lx-brand h1 { font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+.lx-week { text-align: center; display: grid; margin-top: -6px; }
+.lx-week b { font-family: var(--f-display); font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.lx-week span { font-size: 13px; color: var(--muted); }
+.lx-card { background: var(--surface); border-radius: 18px; padding: 16px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+.lx-card .lbl { font-size: 14px; font-weight: 600; color: var(--muted); }
+.lx-card .tot { font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: .9; font-variant-numeric: tabular-nums; }
+.lx-card .tot small { font-size: 24px; color: var(--faint); font-weight: 700; margin-left: 6px; }
+.lx-card .split { height: 12px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.lx-card .split i { display: block; height: 100%; background: var(--cinta); border-radius: 99px; }
+.lx-card .stepper { font-size: 15px; font-weight: 600; gap: 10px; }
+.lx-card .stepper button { width: 34px; height: 34px; font-size: 18px; }
+.lx-card .stepper b { font-family: var(--f-display); font-size: 24px; font-weight: 800; }
+.lx-card .hint { font-size: 14.5px; color: var(--muted); }
+.lx-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.lx-wc { display: grid; justify-items: center; gap: 6px; border: none; background: none; padding: 0; color: var(--muted); font-size: 12px; font-weight: 700; min-width: 0; font-family: var(--f-ui); }
+.lx-wc.today { color: var(--ink); }
+.lx-rc { width: 100%; height: 124px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--surface-2); }
+.lx-rc i { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--cinta); color: var(--cinta-ink); font-style: normal; font-family: var(--f-display); font-weight: 800; font-size: 20px; line-height: 1; border-radius: 10px; }
+.lx-rc i small { font-family: var(--f-ui); font-weight: 700; font-size: 10.5px; margin-top: 3px; opacity: .95; }
+.lx-rc.e { align-items: center; justify-content: center; color: var(--faint); font-family: var(--f-display); font-size: 17px; }
+.lx-rc.e small { font-family: var(--f-ui); font-size: 12px; }
+.lx-rc.fut { background: transparent; border: 1.5px dashed var(--line); }
+.lx-wc.today .lx-rc { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lx-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 2px 0; }
+.lx-hd h2 { font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.lx-hd > span { font-size: 13.5px; color: var(--muted); }
+.lx-list { display: grid; gap: 8px; }
+.lx-bk { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface); border: 0; border-radius: 16px; padding: 10px 14px; color: var(--ink); box-shadow: var(--shadow); font: inherit; cursor: pointer; }
+.lx-bk .cover { width: 46px; flex: none; padding: 6px 5px; }
+.lx-bk .t { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.lx-bk b { font-size: 16px; font-weight: 700; }
+.lx-bk small { font-size: 13px; color: var(--muted); }
+.lx-bk .pb { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.lx-bk .pb i { display: block; height: 100%; background: var(--cinta); border-radius: 99px; }
+.lx-bk.add { justify-content: center; color: var(--cinta); font-weight: 700; border: 1.5px dashed var(--line); background: transparent; box-shadow: none; padding: 14px; }
+.lx-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); border-radius: 12px; padding: 4px; }
+.lx-seg button { border: 0; background: none; border-radius: 9px; padding: 9px; font: 700 14px var(--f-ui); color: var(--muted); }
+.lx-seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.nav .in { grid-template-columns: repeat(3, auto) 1fr !important; align-items: center !important; gap: 4px; }
+.nav .tab { padding: 6px 8px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.nav .go { justify-self: end; display: inline-flex; align-items: center; gap: 8px; border: none; background: var(--cinta); color: var(--cinta-ink); border-radius: 14px; padding: 13px 18px; font-family: var(--f-display); font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; min-height: 0; }
+.nav .go svg { width: 18px; height: 18px; }
+.nav .go.live { background: var(--night); color: var(--lamp); font-variant-numeric: tabular-nums; }
+.nav .go.live svg { width: 14px; height: 14px; }
+
 </style>
 
 <div class="wrap" id="app"><p class="loading">Abriendo tu registro de lectura…</p></div>
@@ -533,10 +582,11 @@ function render() {
   if (sessionOpen) renderSession();
 }
 function renderNav() {
-  const it = ([k, l]) => `<button data-view="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${l}</span></button>`;
+  const cur = S.view === 'estante' ? 'libros' : S.view;
+  const it = ([k, l]) => `<button class="tab" data-view="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${l}</span></button>`;
   const live = timer.start || timer.acc;
-  const play = `<button class="play ${live ? 'live' : ''}" data-act="open-session" aria-label="${live ? 'Volver a la sesión en curso' : 'Empezar a leer'}">${ICON.play}${live ? `<span id="fabclock">${clockText()}</span>` : ''}</button>`;
-  document.getElementById('navin').innerHTML = it(['hoy', 'Hoy']) + it(['mes', 'Mes']) + play + it(['estante', 'Estante']) + it(['libros', 'Libros']);
+  const play = `<button class="go ${live ? 'live' : ''}" data-act="open-session" aria-label="${live ? 'Volver a la sesión en curso' : 'Empezar a leer'}">${ICON.play}${live ? `<span id="fabclock">${clockText()}</span>` : 'Leer'}</button>`;
+  document.getElementById('navin').innerHTML = it(['hoy', 'Semana']) + it(['mes', 'Mes']) + it(['libros', 'Libros']) + play;
 }
 const renderFab = renderNav;
 function greeting() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'; }
@@ -564,68 +614,47 @@ function perBookHint(goal) {
   const avg = fin.reduce((a, x) => a + x.total, 0) / fin.length;
   return `Un libro te toma ~${fmtShort(avg)}. Con ${goal} min al día serían unos ${Math.max(1, Math.round(goal * 365 / avg))} libros al año.`;
 }
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function rangoSemana(monday) { const a = parseYmd(monday), z = parseYmd(addDays(monday, 6)); return `${a.getDate()} ${MES3[a.getMonth()]} al ${z.getDate()} ${MES3[z.getMonth()]}`; }
 function viewHoy() {
   const byDay = minutesByDay(), t = todayStr(), m = byDay[t] || 0, goal = S.settings.goal || 20;
-  const monday = mondayOf(t), wTarget = S.settings.weekDays || 5, wDone = weekCount(byDay, monday);
-  const sd = streakDays(byDay), ws = weekStreak(byDay);
-  const todays = S.sessions.filter(s => s.date === t);
-  const books = reading();
+  const monday = mondayOf(t), todays = S.sessions.filter(s => s.date === t), books = reading();
   const [ins, cite] = insightFor(byDay);
-  let week = '', wMin = 0;
-  for (let i = 0; i < 7; i++) wMin += byDay[addDays(monday, i)] || 0;
+  let cols = '';
   for (let i = 0; i < 7; i++) {
-    const k = addDays(monday, i), v = byDay[k] || 0;
-    const mm = Math.floor(v), fut = k > t, td = k === t;
-    const box = fut ? `<div class="dbx fut"></div>` : !mm ? `<div class="dbx ${td ? 'td' : ''}">${td ? '<small style="font-size:13px">hoy</small>' : '–'}</div>`
-      : v >= goal ? `<div class="dbx met ${td ? 'td' : ''}">${mm}<small>min ✓</small></div>`
-      : `<div class="dbx part ${td ? 'td' : ''}"><i style="height:${Math.round(v / goal * 100)}%"></i><span>${mm}<small>min</small></span></div>`;
-    week += `<div class="dcol ${td ? 'today' : ''}" title="${esc(niceDate(k) + ': ' + fmtMin(v))}">${DOW[i]}${box}</div>`;
+    const k = addDays(monday, i), v = byDay[k] || 0, vi = Math.floor(v), fut = k > t, td = k === t;
+    const rc = fut ? '<span class="lx-rc fut"></span>' : !vi ? `<span class="lx-rc e">${td ? '<small>hoy</small>' : '–'}</span>`
+      : `<span class="lx-rc"><i style="height:${Math.min(100, Math.max(40, v / goal * 100)).toFixed(0)}%">${vi}<small>${v >= goal ? 'min ✓' : 'min'}</small></i></span>`;
+    cols += `<button class="lx-wc ${td ? 'today' : ''}" ${fut ? 'disabled' : ''} data-act="day" data-key="${k}" aria-label="${esc(niceDate(k) + ': ' + fmtMin(v))}">${DOW[i]}${rc}</button>`;
   }
   return `
-  <header class="hd"><div><p class="eyebrow">${esc(niceDate(t))}</p><h1>${greeting()}</h1></div>
+  <header class="lx-top"><div class="lx-brand"><span class="lx-mark" aria-hidden="true">${ICON.hoy}</span><h1>Lectura</h1></div>
     <button class="iconbtn" data-act="science" aria-label="Por qué la app funciona así">${ICON.info}</button></header>
+  <div class="lx-week"><b>Esta semana</b><span>${rangoSemana(monday)}</span></div>
 
-  <section class="card">
-    <div class="ringrow">
-      ${ring(m, goal)}
-      <div style="display:grid;gap:8px;min-width:0">
-        <h2>${m >= goal ? 'Meta del día cumplida' : m ? `Te faltan ${fmtShort(goal - m)}` : 'Aún no lees hoy'}</h2>
-        <p class="small muted">${m ? `Llevas ${fmtMin(m)} hoy.` : perBookHint(goal)}</p>
-        <div class="stepper">Meta <button data-act="goal" data-d="-5" aria-label="Bajar meta diaria">−</button><b>${goal} min</b><button data-act="goal" data-d="5" aria-label="Subir meta diaria">+</button></div>
-      </div>
-    </div>
-    <div class="weekrow">${week}</div>
-    <div class="dleg"><span><i style="background:var(--tinta)"></i>meta cumplida</span><span><i style="background:var(--tinta-soft)"></i>leíste algo</span></div>
-    <div class="streaks">
-      <button class="chip-stat" data-act="wcycle" aria-label="Cambiar meta de días por semana (ahora ${wTarget})"><b>${wDone}/${wTarget}</b> días esta semana</button>
-      <span class="chip-stat"><b>${fmtShort(wMin)}</b> esta semana</span>
-    </div>
+  <section class="lx-card">
+    <span class="lbl">Minutos leyendo hoy</span>
+    <div class="tot">${Math.floor(m)}<small>/ ${goal} min</small></div>
+    <div class="split" role="img" aria-label="${Math.floor(m)} de ${goal} minutos"><i style="width:${Math.min(100, m / goal * 100).toFixed(1)}%"></i></div>
+    <div class="stepper">Meta diaria <button data-act="goal" data-d="-5" aria-label="Bajar meta diaria">−</button><b>${goal} min</b><button data-act="goal" data-d="5" aria-label="Subir meta diaria">+</button></div>
+    <span class="hint">${m >= goal ? 'Meta del día cumplida ✓' : m ? `Te faltan ${fmtShort(goal - m)} para cumplir el día.` : perBookHint(goal)}</span>
   </section>
 
-  <div class="sec-title"><h2>Leyendo ahora</h2><button class="link" data-view="libros">Ver libros</button></div>
-  <div class="reel">
+  <div class="lx-cols">${cols}</div>
+
+  <div class="lx-hd"><h2>Leyendo ahora</h2><span>${books.length} ${books.length === 1 ? 'libro' : 'libros'}</span></div>
+  <div class="lx-list">
     ${books.map(b => { const st = bookStats(b); return `
-      <div class="now ${books.length === 1 ? 'solo' : ''}">
-        <button style="all:unset;cursor:pointer" data-act="book" data-id="${esc(b.id)}" aria-label="Ver ${esc(b.title)}">${cover(b, 13)}</button>
-        <div class="info">
-          <div style="display:grid;gap:4px"><h3>${esc(b.title)}</h3>
-            <span class="sub">${st.pct != null ? `Página ${st.page} de ${b.pages} · ${Math.round(st.pct * 100)}%` : st.start ? `Día ${st.span} · ${fmtShort(st.total)} leídos` : 'Recién empezado'}</span></div>
-          ${st.pct != null ? `<div class="bar cinta"><i style="width:${(st.pct * 100).toFixed(1)}%"></i></div>` : ''}
-          ${st.remainMin != null ? `<span class="sub">Te quedan ~${fmtShort(st.remainMin)}</span>` : ''}
-          <button class="btn-play" data-act="read-book" data-id="${esc(b.id)}">${ICON.play}Seguir leyendo</button>
-        </div>
-      </div>`; }).join('')}
-    <button class="add-now" data-act="new-book"><b>+</b>${books.length ? 'Otro libro' : 'Agrega el libro que estás leyendo'}</button>
+      <button class="lx-bk" data-act="book" data-id="${esc(b.id)}">${cover(b, 8)}
+        <span class="t"><b>${esc(b.title)}</b>${st.pct != null ? `<span class="pb"><i style="width:${(st.pct * 100).toFixed(1)}%"></i></span>` : ''}
+        <small>${st.pct != null ? `Página ${st.page} de ${b.pages}${st.remainMin != null ? ', quedan unas ' + fmtShort(st.remainMin) : ''}` : st.start ? `Día ${st.span}, ${fmtShort(st.total)} leídos` : 'Recién empezado'}</small></span></button>`; }).join('')}
+    <button class="lx-bk add" data-act="new-book">+ ${books.length ? 'Otro libro' : 'Agrega el libro que estás leyendo'}</button>
   </div>
 
+  <div class="lx-hd"><h2>Sesiones de hoy</h2><button class="link" data-act="add">+ Anotar a mano</button></div>
+  ${todays.length ? `<section class="card"><div class="list">${todays.slice().reverse().map(sessionRow).join('')}</div></section>` : `<p class="empty">Toca <b>Leer</b> para empezar una sesión, o anota a mano lo que ya leíste.</p>`}
 
-
-  <div class="insight"><div><p>${ins}</p><cite>${cite}</cite></div></div>
-
-  <section class="card">
-    <div class="sec-title" style="padding:0"><h2 style="font-size:19px">Lecturas de hoy</h2><button class="link" data-act="add">+ Anotar a mano</button></div>
-    ${todays.length ? `<div class="list">${todays.slice().reverse().map(sessionRow).join('')}</div>` : `<p class="empty">Toca <b>Leer</b> para empezar una sesión, o anota a mano lo que ya leíste.</p>`}
-  </section>`;
+  <div class="insight"><div><p>${ins}</p><cite>${cite}</cite></div></div>`;
 }
 function sessionRow(s) {
   const mood = MOODS.find(x => x[0] === s.mood);
@@ -727,7 +756,7 @@ function viewEstante() {
   const spines = fin.map(x => {
     const h = x.b.pages ? 120 + 60 * (x.b.pages / maxPages) : 130 + (x.b.title.length % 5) * 9;
     const w = 26 + Math.round(18 * (x.st.span / maxSpan));
-    return `<button class="spine" style="--c:${coverColor(x.b)};height:${h.toFixed(0)}px;width:${w}px" data-act="book" data-id="${esc(x.b.id)}" aria-label="${esc(x.b.title)}"><span>${esc(x.b.title)}</span></button>`;
+    return `<div class="lx-seg" role="tablist"><button role="tab" data-view="libros" aria-selected="false">Lista</button><button role="tab" data-view="estante" aria-selected="true">Estante</button></div><button class="spine" style="--c:${coverColor(x.b)};height:${h.toFixed(0)}px;width:${w}px" data-act="book" data-id="${esc(x.b.id)}" aria-label="${esc(x.b.title)}"><span>${esc(x.b.title)}</span></button>`;
   }).join('');
   const shelfCard = `<section class="card"><div class="shelf">${spines || `<p class="shelf-empty">Tu estante de ${esc(periodName)} está vacío. Cada libro que termines aparecerá aquí como un lomo: más alto si tiene más páginas, más ancho si te tomó más días.</p>`}</div>
     <div style="display:flex;align-items:baseline;gap:8px"><b style="font-family:var(--f-display);font-size:40px;line-height:1">${fin.length}</b><span class="muted">${plural(fin.length, 'libro terminado', 'libros terminados')} en ${esc(periodName)}</span></div></section>`;
@@ -780,7 +809,7 @@ function viewLibros() {
   const sug = SUGERIDOS.filter(t => !S.books.some(b => b.title.toLowerCase() === t.toLowerCase()));
   const label = { leyendo: 'Leyendo', pendiente: 'Por leer', terminado: 'Terminados' };
   const empty = { leyendo: 'No tienes libros en curso. Agrega uno o pasa uno de “Por leer”.', pendiente: 'Tu lista de por leer está vacía.', terminado: 'Aún no terminas libros. Cuando termines uno, márcalo desde su ficha.' };
-  return `<header class="hd"><div><p class="eyebrow">${S.books.length} ${plural(S.books.length, 'libro', 'libros')}</p><h1>Mis libros</h1></div>
+  return `<div class="lx-seg" role="tablist"><button role="tab" data-view="libros" aria-selected="true">Lista</button><button role="tab" data-view="estante" aria-selected="false">Estante</button></div><header class="hd"><div><p class="eyebrow">${S.books.length} ${plural(S.books.length, 'libro', 'libros')}</p><h1>Mis libros</h1></div>
     <button class="btn tinta" style="padding:11px 16px;font-size:15px" data-act="new-book">+ Agregar</button></header>
   <div class="seg" role="radiogroup" aria-label="Filtro">${Object.keys(label).map(k => `<button role="radio" aria-checked="${S.lib === k}" data-act="lib" data-k="${k}">${label[k]} · ${groups[k].length}</button>`).join('')}</div>
   <section class="card" style="padding-block:6px">

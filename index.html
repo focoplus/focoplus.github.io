@@ -11,16 +11,14 @@
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Foco+">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<link rel="stylesheet" href="fuentes/barlow.css">
 <style>
 :root{
   --bg:#EDF2F0; --surface:#FFFFFF; --ink:#16213A; --muted:#566476; --line:#D3DDD9; --chip:#E1E9E6;
   --accent:#F2541B; --accent-ink:#FFFFFF; --teal:#0C8F80; --gold:#D99A00; --gold-soft:#FFF1CC;
   --good:#17894E; --good-soft:#D6F2E2; --bad:#C9372F; --bad-soft:#FBE1DE;
-  --f-display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
-  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-display:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body:"Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:16px; color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -432,6 +430,9 @@ const LUNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 
 // Devuelve [texto, cumplido]. Sin avance: la meta en neutro o el texto corto de siempre.
 const fmtMin = v => v < 60 ? v + ' min' : Math.floor(v / 60) + ' h' + (v % 60 ? ' ' + (v % 60) + ' min' : '');
 function docSettings(pid, key){ const a = leer(pid, key) || {}; return a.settings || {}; }
+// Metas diarias de los módulos sin meta propia: el ✓ aparece al cumplirlas (Foco = un bloque completo de 25)
+const META_DIA = { memoria: 10, sql: 10, foco: 25 };
+const metaDia = (v, g) => v >= g ? [fmtMin(v) + ' hoy ✓', true] : [v + ' de ' + g + ' min hoy', false];
 function estadoHoy(m, pid){
   const hoyK = ymdL(new Date());
   const minHoy = id => Math.floor(minutosPorDia(id, pid)[hoyK] || 0);
@@ -450,9 +451,9 @@ function estadoHoy(m, pid){
     if (s) { const t = hoyK; let n = (s.cosas || []).filter(c => c.due <= t).length + ((s.caras && s.caras.people) || []).filter(p => p.box >= 0 && p.due <= t).length;
       const L = s.pal && s.pal.last; if (L && L.date < t && !L.reviewed && L.items) n += L.items.length;
       if (n) return [n + ' por repasar hoy', false]; }
-    return v ? [fmtMin(v) + ' hoy', false] : [CORTO.memoria, false];
+    return v ? metaDia(v, META_DIA.memoria) : [CORTO.memoria, false];
   }
-  if (m.id === 'foco' || m.id === 'sql') { const v = minHoy(m.id); return v ? [fmtMin(v) + ' hoy', false] : [CORTO[m.id], false]; }
+  if (m.id === 'foco' || m.id === 'sql') { const v = minHoy(m.id); return v ? metaDia(v, META_DIA[m.id]) : ['Meta: ' + META_DIA[m.id] + ' min al día', false]; }
   return [CORTO[m.id] || '', false];
 }
 const nombreBonito = n => { n = String(n || '').trim().split(' ')[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
