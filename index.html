@@ -172,6 +172,11 @@ input[type=text],input[type=number]{width:100%;min-width:0;font:inherit;font-siz
 .aviso{background:var(--gold-soft);border:2px solid var(--gold);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px;margin-top:12px}
 .aviso h3{font-size:17px;font-weight:800}
 .aviso p{font-size:14.5px;color:var(--ink);opacity:.85}
+.bk-auto{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.bk-auto small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.bk-auto i{flex:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
+.bk-auto i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:99px;background:#fff;transition:left .15s}
+.bk-auto[aria-checked="true"] i{background:var(--teal,#0E8A7E)}.bk-auto[aria-checked="true"] i::after{left:21px}
 .bk-last{font-size:13.5px;color:var(--muted);text-align:center}
 .bk-last b{color:var(--good)}
 .bk-scrim{position:fixed;inset:0;background:rgba(16,22,32,.45);z-index:60}
@@ -612,7 +617,8 @@ function abrirRespaldo(){
     <button class="btn ${share ? 'ghost' : ''} full" data-bk="down">${share ? 'Solo descargar en el teléfono' : iconoDescarga + ' Descargar copia'}</button>
     ${share ? '' : '<p style="color:var(--muted);font-size:14px">Después súbela a tu Drive o mándatela por correo: así queda fuera del teléfono.</p>'}
     <div class="bk-lock">🔒 La copia <b>no lleva tu PIN</b>: quien la abra podría ver tus finanzas. Mejor a tu Drive o a tu correo, no a un chat con otras personas.</div>
-    <div class="bk-last">${ultimoRespaldo()}</div>
+    <button class="bk-auto" data-bk="auto" role="switch" aria-checked="${autoOn()}"><span><b>Copia automática diaria</b><small>La primera vez que abres Foco+ cada día se descarga sola a tu carpeta Descargas.</small></span><i aria-hidden="true"></i></button>
+    <div class="bk-last">${ultimoRespaldo()}${autoOn() && ls.get('fp.backup.autoDay') ? ' · automática' : ''}</div>
     <button class="link" data-bk="rest" style="justify-self:center">Restaurar desde una copia</button>
     <button class="link" data-bk="x" style="justify-self:center">Ahora no</button></div></div>`;
   document.body.appendChild(w);
@@ -621,6 +627,7 @@ function abrirRespaldo(){
     const act = b.dataset.bk;
     if (act === 'x') return cerrarRespaldo();
     if (act === 'rest') { cerrarRespaldo(); $('#file').click(); return; }
+    if (act === 'auto') { const on = !autoOn(); ls.set('fp.backup.auto', on ? 'on' : 'off'); b.setAttribute('aria-checked', on); toast(on ? 'Copia diaria activada' : 'Copia diaria desactivada'); return; }
     const { nombre, txt } = archivoRespaldo();
     if (act === 'share') {
       try { await navigator.share({ files:[new File([txt], nombre, { type:'application/json' })], title:'Respaldo de Foco+' }); respaldoListo(); }
@@ -632,6 +639,21 @@ function abrirRespaldo(){
       respaldoListo();
     }
   };
+}
+/* Copia automática diaria: la primera vez que se abre Foco+ cada día, se descarga sola a Descargas.
+   Si se borran los datos de Chrome, ese archivo queda en el teléfono y se restaura desde Respaldo. */
+const autoOn = () => ls.get('fp.backup.auto') !== 'off';
+function autoRespaldo(){
+  try {
+    if (!autoOn() || !hayProgreso()) return;
+    const hoy = new Date().toLocaleDateString('en-CA');
+    if (ls.get('fp.backup.autoDay') === hoy) return;
+    ls.set('fp.backup.autoDay', hoy); ls.set('fp.backup.last', String(Date.now())); ls.del('fp.backup.snooze');
+    const { nombre, txt } = archivoRespaldo();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type:'application/json' })); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setTimeout(() => toast('✓ Copia de hoy guardada en Descargas'), 900);
+  } catch(e) {}
 }
 function cerrarRespaldo(){ const w = $('#bk'); if (w) w.remove(); }
 $('#file').onchange = async e => {
@@ -707,6 +729,7 @@ function importar(){
 
 /* ---------- Arranque ---------- */
 render();
+if (vista === 'menu') setTimeout(autoRespaldo, 1200);
 window.addEventListener('pageshow', e => { if (e.persisted && vista === 'menu') render(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
