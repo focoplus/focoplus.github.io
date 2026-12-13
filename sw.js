@@ -1,7 +1,7 @@
 /* Foco+ · modo sin internet
    Cuando subas cambios a GitHub, sube también este archivo cambiando VERSION
    (ej. de 'foco-plus-v28' a 'foco-plus-v8'): así los teléfonos saben que hay algo nuevo. */
-const VERSION = 'foco-plus-v28';
+const VERSION = 'foco-plus-v29';
 const ARCHIVOS = [
   './', './index.html', './manifest.json', './perfil.js',
   './fuentes/barlow.css', './fuentes/barlow-400.woff2', './fuentes/barlow-500.woff2', './fuentes/barlow-600.woff2', './fuentes/barlow-700.woff2',
